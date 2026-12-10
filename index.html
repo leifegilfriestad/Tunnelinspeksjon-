@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14233b">
+<title>Tunnelinspeksjon</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<style>
+/* Feltapp for inspeksjon av berg og bergsikring. Store trykkflater, lesbar i mørk tunnel og i dagslys. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef1f5,#0e1622);--kort:light-dark(#fff,#18243a);--ink:light-dark(#14233b,#e8edf5);
+ --svak:light-dark(#5b6880,#9aa8bf);--kant:light-dark(#cfd6e2,#2c3b55);--aksent:#ff8a00;--bla:light-dark(#1f3864,#8fb3ff);
+ --tg0:#2e7d32;--tg1:#f9a825;--tg2:#ef6c00;--tg3:#c62828;--valgt:light-dark(#dbe6fb,#243a66)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--kant);border-radius:10px;background:var(--kort);font-size:17px}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--aksent);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--svak);margin:12px 0 4px}
+.topp{position:sticky;top:0;z-index:5;background:#14233b;color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+.topp h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topp .ikonknapp{background:none;border:0;color:#fff;font-size:24px;width:44px;height:44px;border-radius:10px}
+.innhold{padding:12px 12px calc(110px + env(safe-area-inset-bottom));max-width:720px;margin:auto}
+.kort{background:var(--kort);border:1px solid var(--kant);border-radius:14px;padding:14px;margin-bottom:12px}
+.kort h2{font-size:16px;margin:0 0 6px}
+.hint{font-size:14px;color:var(--svak)}
+.stor{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:var(--aksent);color:#1a1100;font-weight:700;font-size:19px}
+.knapp{padding:12px 16px;border-radius:10px;border:1.5px solid var(--kant);background:var(--kort);font-weight:600;min-height:48px}
+.knapp.pri{background:var(--bla);color:var(--kort);border-color:var(--bla)}
+.knapp.fare{color:var(--tg3);border-color:var(--tg3)}
+.rad{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rad>*{flex:1}
+.faner{display:flex;background:var(--kort);border-bottom:1px solid var(--kant);position:sticky;top:calc(env(safe-area-inset-top) + 64px);z-index:4}
+.faner button{flex:1;border:0;background:none;padding:12px 4px;font-size:15px;color:var(--svak);border-bottom:3px solid transparent;min-height:48px}
+.faner button.paa{color:var(--ink);font-weight:700;border-bottom-color:var(--aksent)}
+.liste{list-style:none;margin:0;padding:0}
+.liste li{display:flex;gap:12px;align-items:center;background:var(--kort);border:1px solid var(--kant);border-radius:12px;padding:10px 12px;margin-bottom:8px;min-height:64px}
+.liste li .tekst{flex:1}.liste li b{display:block}
+.liste li small{color:var(--svak)}
+.liste img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+.tg{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:8px;color:#fff;font-weight:800}
+.t0{background:var(--tg0)}.t1{background:var(--tg1);color:#221a00}.t2{background:var(--tg2)}.t3{background:var(--tg3)}
+.fab{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:696px;margin:auto;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.skjult{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ============ Liste over inspeksjoner ============ -->
+<style>
+.tom{text-align:center;padding:40px 16px;color:var(--svak)}
+.tom svg{width:120px;height:90px;margin-bottom:8px}
+</style>
+<div id="vListe">
+ <div class="topp"><h1>Tunnelinspeksjon</h1><button class="ikonknapp" id="omKnapp" aria-label="Om appen">ⓘ</button></div>
+ <div class="innhold">
+  <ul class="liste" id="prosjektliste"></ul>
+  <div class="tom skjult" id="tomListe">
+   <svg viewBox="0 0 120 90"><path d="M10 88V45a50 40 0 0 1 100 0v43" fill="none" stroke="currentColor" stroke-width="6"/><path d="M60 88V70" stroke="#ff8a00" stroke-width="5" stroke-dasharray="6 6"/></svg>
+   <p>Ingen inspeksjoner ennå.<br>Trykk «Ny inspeksjon» for å starte.</p>
+  </div>
+  <div class="kort"><h2>Importer fra PC</h2>
+   <p class="hint">Har du laget prosjektet på PC-en (tunneldata, strekninger, forrige funn), kan du åpne zip-filen eller inspeksjon.json her.</p>
+   <input type="file" id="importFil" accept=".zip,.json,application/zip,application/json"></div>
+ </div>
+ <button class="stor fab" id="nyInspKnapp">+ Ny inspeksjon</button>
+</div>
+
+<!-- ============ Én inspeksjon ============ -->
+<style>
+.statusrad{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+.statusrad>span{font-size:14px;padding:4px 10px;border-radius:20px;background:var(--kort);border:1px solid var(--kant)}
+.filter{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.filter button{flex:none;border:1.5px solid var(--kant);background:var(--kort);border-radius:20px;padding:8px 14px;min-height:40px}
+.filter button.paa{background:var(--valgt);border-color:var(--bla);font-weight:700}
+.mld{padding:10px 12px;border-radius:10px;margin:6px 0;font-size:15px;border-left:5px solid}
+.mld.feil{border-color:var(--tg3);background:light-dark(#fde2e1,#3a1a1a)}
+.mld.advarsel{border-color:var(--tg2);background:light-dark(#fff0d6,#3a2a12)}
+.mld.ok{border-color:var(--tg0);background:light-dark(#e4f4e5,#15301a)}
+</style>
+<div id="vInsp" class="skjult">
+ <div class="topp"><button class="ikonknapp" id="tilbake" aria-label="Tilbake">‹</button><h1 id="inspTittel"></h1></div>
+ <div class="faner" id="faner">
+  <button data-f="fFunn" class="paa">Funn</button><button data-f="fStr">Strekninger</button><button data-f="fInfo">Info</button><button data-f="fEksport">Eksport</button>
+ </div>
+ <div class="innhold">
+  <div id="fFunn">
+   <div class="statusrad" id="tgStatus"></div>
+   <div class="filter" id="funnFilter"></div>
+   <ul class="liste" id="funnliste"></ul>
+  </div>
+  <div id="fStr" class="skjult">
+   <p class="hint">Registrer hele tunnelen: bart berg, sikret berg, hvelv, og strekninger som ikke kunne inspiseres.</p>
+   <ul class="liste" id="strliste"></ul>
+   <button class="knapp pri" style="width:100%" id="nyStr">+ Strekning</button>
+  </div>
+  <div id="fInfo" class="skjult"></div>
+  <div id="fEksport" class="skjult">
+   <div class="kort"><h2>Kontroll</h2><div id="kontroll"></div></div>
+   <div class="kort"><h2>Send til PC</h2>
+    <p class="hint">Lager én zip-fil med alle funn og bilder. Del den med e-post, Teams eller OneDrive, og velg «Importer fra mobil» i generatoren på PC-en.</p>
+    <button class="stor" id="eksportKnapp">Lag og del eksportfil</button>
+    <p class="hint" id="sistEksport"></p></div>
+   <div class="kort"><h2>Slett inspeksjonen</h2><p class="hint">Fjerner funn og bilder fra telefonen. Eksporter først.</p>
+    <button class="knapp fare" id="slettInsp">Slett fra telefonen</button></div>
+  </div>
+ </div>
+ <button class="stor fab" id="nyttFunnKnapp">+ Nytt funn</button>
+</div>
+
+<!-- ============ Funnskjema ============ -->
+<style>
+.ark{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto}
+.pel{display:grid;grid-template-columns:repeat(2,52px) minmax(0,1fr) repeat(2,52px);gap:6px;align-items:center}
+.pel button{height:52px;border-radius:10px;border:1.5px solid var(--kant);background:var(--kort);font-weight:700}
+.pel input{text-align:center;font-size:24px;font-weight:700;height:56px}
+.profil{display:block;width:100%;max-width:340px;margin:6px auto 0;touch-action:manipulation}
+.profil path.sone{fill:var(--kort);stroke:var(--svak);stroke-width:1.5;cursor:pointer}
+.profil path.sone.paa{fill:var(--aksent)}
+.profil text{font-size:13px;fill:var(--ink);pointer-events:none;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--kant);background:var(--kort);border-radius:10px;padding:8px 10px;min-height:44px;text-align:left;font-size:15px;display:flex;gap:8px;align-items:center}
+.chip b{font-size:16px}
+.chip.paa{background:var(--valgt);border-color:var(--bla)}
+.gruppe{margin-top:10px}.gruppe>div:first-child{font-weight:700;font-size:14px;margin-bottom:4px;color:var(--svak)}
+.tgknapper{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tgknapper button{height:64px;border-radius:12px;border:3px solid var(--kant);background:var(--kort);font-weight:800;font-size:20px}
+.tgknapper button.paa{color:#fff;border-color:transparent}
+.tgknapper button.paa.g0{background:var(--tg0)}.tgknapper button.paa.g1{background:var(--tg1);color:#221a00}
+.tgknapper button.paa.g2{background:var(--tg2)}.tgknapper button.paa.g3{background:var(--tg3)}
+.varsel{background:var(--tg3);color:#fff;border-radius:12px;padding:12px;margin-top:8px}
+.varsel label{color:#fff;display:flex;gap:10px;align-items:center;font-size:16px;margin:8px 0 0}
+.varsel input{width:28px;height:28px}
+.foto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.foto figure{margin:0;position:relative}
+.foto img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.foto button{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px}
+.fotoknapp{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:12px;border:2px dashed var(--bla);color:var(--bla);font-weight:700;min-height:56px}
+.fotoknapp input{display:none}
+details{margin-top:12px}
+summary{font-weight:700;padding:12px 0;min-height:44px;cursor:pointer}
+.bunn{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;border-top:1px solid var(--kant)}
+.bunn button{flex:1}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+<div id="vFunn" class="ark skjult">
+ <div class="topp"><button class="ikonknapp" id="lukkFunn" aria-label="Lukk">✕</button><h1 id="funnTittel">Nytt funn</h1><button class="ikonknapp" id="slettFunn" aria-label="Slett funn">🗑</button></div>
+ <div class="innhold" style="padding-bottom:0">
+  <div class="kort">
+   <h2>Profilnummer</h2>
+   <div class="pel">
+    <button data-d="-10">−10</button><button data-d="-1">−1</button>
+    <input id="pelFra" inputmode="decimal" placeholder="pel" aria-label="Pel fra">
+    <button data-d="1">+1</button><button data-d="10">+10</button>
+   </div>
+   <label for="pelTil">Til pel (bare hvis funnet strekker seg)</label>
+   <input id="pelTil" inputmode="decimal" placeholder="tom = punktfunn">
+  </div>
+  <div class="kort">
+   <h2>Hvor i profilet?</h2>
+   <p class="hint" id="retningHint">Sett i retning stigende profilnummer. Trykk på én eller flere soner.</p>
+   <svg class="profil" viewBox="0 0 340 200" id="profil">
+    <path class="sone" data-s="VV" d="M20 196V112h52v84z"/>
+    <path class="sone" data-s="VH" d="M20 112C20 52 80 10 170 6v58c-55 3-96 22-98 48z"/>
+    <path class="sone" data-s="HH" d="M320 112C320 52 260 10 170 6v58c55 3 96 22 98 48z"/>
+    <path class="sone" data-s="HV" d="M320 196V112h-52v84z"/>
+    <text x="46" y="158" text-anchor="middle">VV</text><text x="80" y="66" text-anchor="middle">VH</text>
+    <text x="260" y="66" text-anchor="middle">HH</text><text x="294" y="158" text-anchor="middle">HV</text>
+    <text x="170" y="150" text-anchor="middle" style="font-weight:400;fill:var(--svak)">Venstre ← → Høyre</text>
+    <text x="170" y="170" text-anchor="middle" style="font-weight:400;fill:var(--svak)">Vegg 0–4 m over sål</text>
+   </svg>
+  </div>
+  <div class="kort"><h2>Skadetype</h2><div id="koder"></div>
+   <div id="rustBoks" class="skjult gruppe"><div>Rustgrad (B1)</div><div class="chips" id="rust"></div></div></div>
+  <div class="kort"><h2>Tilstandsgrad</h2>
+   <div class="tgknapper" id="tgKnapper"></div>
+   <p class="hint" id="tgTekst"></p>
+   <div class="varsel skjult" id="tg3Varsel"><b>TG 3: Tiltak snarest.</b> Ved usikker korttidsstabilitet skal oppdragsgiver varsles straks.
+    <label><input type="checkbox" id="akutt"> Oppdragsgiver er varslet</label></div>
+  </div>
+  <div class="kort"><h2>Foto</h2>
+   <label class="fotoknapp">📷 Ta bilde<input type="file" accept="image/*" capture="environment" id="kamera"></label>
+   <label class="fotoknapp" style="margin-top:6px;border-style:solid">🖼 Velg fra galleri<input type="file" accept="image/*" multiple id="galleri"></label>
+   <div class="foto" id="foto"></div></div>
+  <div class="kort"><h2>Beskrivelse</h2>
+   <textarea id="beskrivelse" placeholder="Hva ser du? Bruk mikrofonen på tastaturet for å diktere."></textarea>
+   <details id="mer"><summary>Flere detaljer (mål, tiltak, oppfølging)</summary>
+    <div class="to">
+     <div><label>Volum nedfall (m³)</label><input id="volum_m3" inputmode="decimal"></div>
+     <div><label>Sprekkeåpning (mm)</label><input id="sprekkeapning_mm" inputmode="decimal"></div>
+     <div><label>Sprekkeretning</label><input id="sprekkeretning" placeholder="strøk/fall"></div>
+     <div><label>Sprøytebetong (mm)</label><input id="sb_tykkelse_mm" inputmode="decimal"></div>
+    </div>
+    <label>Vann</label><div class="chips" id="vann"></div>
+    <label>Mulig årsak</label><input id="arsak">
+    <label>Observasjonsmetode</label><select id="metode"></select>
+    <div class="to">
+     <div><label>TG forrige</label><select id="tg_forrige"><option value=""></option><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+     <div><label>Endring</label><select id="endring"><option value="ny">Nytt funn</option><option value="uendret">Uendret</option><option value="forverret">Forverret</option><option value="utbedret">Utbedret</option><option value="ikke kontrollert">Ikke kontrollert</option></select></div>
+    </div>
+    <label>Oppfølging</label><select id="oppfolging"></select>
+    <label>Tiltak</label><div class="chips" id="tiltak"></div>
+    <label>Beskrivelse av tiltak</label><textarea id="tiltak_beskrivelse" style="min-height:64px"></textarea>
+    <div class="to">
+     <div><label>Frist</label><input id="frist" placeholder="straks / 2028"></div>
+     <div><label>Kostnad (kr)</label><input id="kostnad_nok" inputmode="decimal"></div>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="prove_tatt" style="width:26px;height:26px"> Prøve tatt (svelle/ødometer)</label>
+    <input id="prove_id" placeholder="Prøvemerking">
+   </details>
+  </div>
+  <div class="bunn"><button class="knapp" id="lagreNytt">Lagre + nytt</button><button class="knapp pri" id="lagreFunn">Lagre</button></div>
+ </div>
+</div>
+
+<!-- ============ Dialog ============ -->
+<style>
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:12px}
+.dlg>div{background:var(--kort);border-radius:18px;padding:16px;width:100%;max-width:560px;max-height:90vh;overflow:auto;margin-bottom:env(safe-area-inset-bottom)}
+.dlg h3{margin:0 0 8px}
+.dlg .rad{margin-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14233b;color:#fff;padding:10px 16px;border-radius:20px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.vis{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<div class="dlg skjult" id="dlg"><div id="dlgInnhold"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="kodeverk.js"></script>
+<script src="zip.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

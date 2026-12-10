@@ -1,6 +1,6 @@
 // Service worker: appen fungerer uten dekning etter første åpning.
 // Øk VERSJON når filene endres, så får telefonen tilbud om oppdatering.
-const VERSJON = 'tunnelinspeksjon-v1';
+const VERSJON = 'tunnelinspeksjon-v2';
 const FILER = ['./', 'index.html', 'app.js', 'zip.js', 'kodeverk.js', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable-512.png'];
 
 self.addEventListener('install', e => {

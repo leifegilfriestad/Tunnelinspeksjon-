@@ -11,9 +11,10 @@
 <style>
 /* Feltapp for inspeksjon av berg og bergsikring. Store trykkflater, lesbar i mørk tunnel og i dagslys. */
 :root{color-scheme:light dark;
- --bg:light-dark(#eef1f5,#0e1622);--kort:light-dark(#fff,#18243a);--ink:light-dark(#14233b,#e8edf5);
- --svak:light-dark(#5b6880,#9aa8bf);--kant:light-dark(#cfd6e2,#2c3b55);--aksent:#ff8a00;--bla:light-dark(#1f3864,#8fb3ff);
- --tg0:#2e7d32;--tg1:#f9a825;--tg2:#ef6c00;--tg3:#c62828;--valgt:light-dark(#dbe6fb,#243a66)}
+ --bg:#eef1f5;--kort:#fff;--ink:#14233b;
+ --svak:#5b6880;--kant:#cfd6e2;--aksent:#ff8a00;--bla:#1f3864;
+ --tg0:#2e7d32;--tg1:#f9a825;--tg2:#ef6c00;--tg3:#c62828;--valgt:#dbe6fb}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1622;--kort:#18243a;--ink:#e8edf5;--svak:#9aa8bf;--kant:#2c3b55;--bla:#8fb3ff;--valgt:#243a66}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -80,9 +81,9 @@ label{display:block;font-size:14px;color:var(--svak);margin:12px 0 4px}
 .filter button{flex:none;border:1.5px solid var(--kant);background:var(--kort);border-radius:20px;padding:8px 14px;min-height:40px}
 .filter button.paa{background:var(--valgt);border-color:var(--bla);font-weight:700}
 .mld{padding:10px 12px;border-radius:10px;margin:6px 0;font-size:15px;border-left:5px solid}
-.mld.feil{border-color:var(--tg3);background:light-dark(#fde2e1,#3a1a1a)}
-.mld.advarsel{border-color:var(--tg2);background:light-dark(#fff0d6,#3a2a12)}
-.mld.ok{border-color:var(--tg0);background:light-dark(#e4f4e5,#15301a)}
+.mld.feil{border-color:var(--tg3);background:#fde2e1}@media (prefers-color-scheme:dark){.mld.feil{background:#3a1a1a}}
+.mld.advarsel{border-color:var(--tg2);background:#fff0d6}@media (prefers-color-scheme:dark){.mld.advarsel{background:#3a2a12}}
+.mld.ok{border-color:var(--tg0);background:#e4f4e5}@media (prefers-color-scheme:dark){.mld.ok{background:#15301a}}
 </style>
 <div id="vInsp" class="skjult">
  <div class="topp"><button class="ikonknapp" id="tilbake" aria-label="Tilbake">‹</button><h1 id="inspTittel"></h1></div>
